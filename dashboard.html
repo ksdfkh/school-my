@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>نظام إدارة المدرسة - لوحة التحكم</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="dashboard">
+        <!-- الهيدر -->
+        <div class="header">
+            <div class="header-content">
+                <div>
+                    <div class="logo">
+                        <span class="logo-icon">🏫</span>
+                        <span>نظام إدارة المدرسة الشامل</span>
+                    </div>
+                    <div class="school-name" id="school-name-display">مدرسة النور الأهلية</div>
+                </div>
+                <div class="user-info">
+                    <span class="user-name" id="user-name-display"></span>
+                    <button onclick="logout()" class="logout-btn">🚪 تسجيل خروج</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- الإحصائيات -->
+        <div class="stats-grid" id="stats-container"></div>
+
+        <!-- التبويبات -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="showTab('students')">👨‍🎓 الطلاب</button>
+            <button class="tab-btn" onclick="showTab('attendance')">📅 الحضور</button>
+            <button class="tab-btn" onclick="showTab('grades')">⭐ العلامات</button>
+            <button class="tab-btn" onclick="showTab('homework')">📝 الواجبات</button>
+            <button class="tab-btn" onclick="showTab('exams')">📋 الامتحانات</button>
+            <button class="tab-btn admin-only" id="classes-tab-btn" style="display:none;" onclick="showTab('classes')">📚 الصفوف</button>
+            <button class="tab-btn admin-only" id="parent-view-tab-btn" style="display:none;" onclick="showTab('parent-view')">👪 أبنائي</button>
+        </div>
+
+        <!-- محتوى التبويبات -->
+        <div class="tab-content">
+            
+            <!-- تبويب الطلاب -->
+            <div id="students-tab" class="tab-pane active">
+                <div class="section-header">
+                    <h3>📚 قائمة الطلاب</h3>
+                    <button class="add-btn admin-only" id="add-student-btn" style="display:none;" onclick="showAddStudentForm()">+ إضافة طالب</button>
+                </div>
+                
+                <!-- فلاتر البحث -->
+                <div class="filters-bar">
+                    <div class="filter-group">
+                        <label>📖 الصف</label>
+                        <select id="filter-class" onchange="onClassChange()">
+                            <option value="">جميع الصفوف</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>🏫 الشعبة</label>
+                        <select id="filter-section" onchange="applyFilters()">
+                            <option value="">جميع الشعب</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>🔍 اسم الطالب</label>
+                        <input type="text" id="filter-name" placeholder="بحث بالاسم" onkeyup="applyFilters()">
+                    </div>
+                    <button class="filter-btn" onclick="applyFilters()">بحث</button>
+                </div>
+                
+                <div class="students-table-container">
+                    <table class="students-table">
+                        <thead>
+                            <tr>
+                                <th>اسم الطالب</th>
+                                <th>اسم الأب</th>
+                                <th>اسم الأم</th>
+                                <th>الجنس</th>
+                                <th>تاريخ الميلاد</th>
+                                <th>الصف</th>
+                                <th>الشعبة</th>
+                                <th>رقم التواصل</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="students-table-body">
+                            <tr><td colspan="9" class="loading">جاري التحميل...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- تبويب الحضور والغياب -->
+            <div id="attendance-tab" class="tab-pane">
+                <div class="section-header">
+                    <h3>📅 تسجيل الحضور والغياب</h3>
+                </div>
+                
+                <div class="filters-bar">
+                    <div class="filter-group">
+                        <label>📖 الصف</label>
+                        <select id="attendance-class" onchange="loadAttendanceForDisplay()">
+                            <option value="">اختر الصف</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>🏫 الشعبة</label>
+                        <select id="attendance-section" onchange="loadAttendanceForDisplay()">
+                            <option value="">اختر الشعبة</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>📅 التاريخ</label>
+                        <input type="date" id="attendance-date" onchange="loadAttendanceForDisplay()">
+                    </div>
+                </div>
+                
+                <div id="attendance-students-container"></div>
+            </div>
+
+            <!-- تبويب العلامات -->
+            <div id="grades-tab" class="tab-pane">
+                <div class="section-header">
+                    <h3>⭐ العلامات والامتحانات</h3>
+                    <button class="add-btn admin-only" style="display:none;" onclick="showAddGradeForm()">+ إضافة علامة</button>
+                </div>
+                <div id="grades-list" class="records-list"></div>
+            </div>
+
+            <!-- تبويب الواجبات -->
+            <div id="homework-tab" class="tab-pane">
+                <div class="section-header">
+                    <h3>📝 الواجبات المنزلية</h3>
+                    <button class="add-btn admin-only" style="display:none;" onclick="showAddHomeworkForm()">+ إضافة واجب</button>
+                </div>
+                <div id="homework-list"></div>
+            </div>
+
+            <!-- تبويب الامتحانات -->
+            <div id="exams-tab" class="tab-pane">
+                <div class="section-header">
+                    <h3>📋 جدول الامتحانات</h3>
+                    <button class="add-btn admin-only" style="display:none;" onclick="showAddExamForm()">+ إضافة امتحان</button>
+                </div>
+                <div id="exams-list"></div>
+            </div>
+
+            <!-- تبويب الصفوف (للمدير فقط) -->
+            <div id="classes-tab" class="tab-pane">
+                <div class="section-header">
+                    <h3>📚 إدارة الصفوف والشعب</h3>
+                    <div style="display:flex; gap:10px;">
+                        <button class="add-btn" onclick="showAddClassForm()">+ إضافة صف</button>
+                        <button class="add-btn" onclick="showAddSectionForm()">+ إضافة شعبة</button>
+                    </div>
+                </div>
+                <div id="classes-grid"></div>
+            </div>
+
+            <!-- تبويب أبنائي (لولي الأمر فقط) -->
+            <div id="parent-view-tab" class="tab-pane">
+                <div class="section-header">
+                    <h3>👪 بيانات أبنائي</h3>
+                </div>
+                <div id="parent-children-container"></div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- النافذة المنبثقة -->
+    <div id="modal" class="modal" style="display:none;">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
